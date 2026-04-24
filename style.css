@@ -1,0 +1,165 @@
+:root {
+  --bg: #0f172a;
+  --card: #ffffff;
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --success: #16a34a;
+  --error: #dc2626;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --radius: 14px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* CARD */
+.card {
+  width:100%;
+  max-width:420px;
+  background: var(--card);
+  padding:2rem;
+  border-radius:var(--radius);
+  box-shadow:0 20px 40px rgba(0,0,0,0.25);
+}
+
+/* TITLE */
+.title {
+  text-align:center;
+  font-size:1.8rem;
+  font-weight:700;
+  color:var(--text);
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--muted);
+  margin-bottom:1.5rem;
+}
+
+/* DIFFICULTY */
+.difficulty {
+  display:flex;
+  gap:8px;
+  margin-bottom:1rem;
+}
+
+.diff-btn {
+  flex:1;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:#f9fafb;
+  cursor:pointer;
+}
+
+.diff-btn.active {
+  background:var(--primary);
+  color:white;
+  border:none;
+}
+
+/* STATS */
+.stats {
+  display:flex;
+  gap:10px;
+  margin-bottom:1rem;
+}
+
+.stat {
+  flex:1;
+  background:#f9fafb;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  font-size:1.2rem;
+  color:var(--primary);
+}
+
+/* INPUT */
+.input-group {
+  display:flex;
+  gap:8px;
+}
+
+input {
+  flex:1;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  font-size:1rem;
+}
+
+input:focus {
+  outline:none;
+  border-color:var(--primary);
+}
+
+/* BUTTONS */
+button {
+  border:none;
+  border-radius:10px;
+  padding:10px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.primary {
+  background:var(--primary);
+  color:white;
+}
+
+.primary:hover {
+  background:var(--primary-dark);
+}
+
+.secondary {
+  background:#f3f4f6;
+}
+
+.secondary:hover {
+  background:#e5e7eb;
+}
+
+/* STATUS */
+.status {
+  margin-top:1rem;
+  text-align:center;
+  font-weight:600;
+  min-height:24px;
+}
+
+.success { color:var(--success); }
+.error { color:var(--error); }
+
+/* HISTORY */
+.history {
+  margin-top:1rem;
+}
+
+.history span {
+  display:inline-block;
+  margin:3px;
+  padding:4px 8px;
+  background:#f3f4f6;
+  border-radius:6px;
+  font-size:0.85rem;
+}
+
+/* MOBILE */
+@media(max-width:480px){
+  .card { padding:1.5rem; }
+}

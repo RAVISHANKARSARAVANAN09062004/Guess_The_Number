@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guess The Number Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #ffffff;
+  --primary: #4f46e5;
+  --primary-dark: #4338ca;
+  --success: #16a34a;
+  --error: #dc2626;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --radius: 14px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* CARD */
+.card {
+  width:100%;
+  max-width:420px;
+  background: var(--card);
+  padding:2rem;
+  border-radius:var(--radius);
+  box-shadow:0 20px 40px rgba(0,0,0,0.25);
+}
+
+/* TITLE */
+.title {
+  text-align:center;
+  font-size:1.8rem;
+  font-weight:700;
+  color:var(--text);
+}
+
+.subtitle {
+  text-align:center;
+  color:var(--muted);
+  margin-bottom:1.5rem;
+}
+
+/* DIFFICULTY */
+.difficulty {
+  display:flex;
+  gap:8px;
+  margin-bottom:1rem;
+}
+
+.diff-btn {
+  flex:1;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid var(--border);
+  background:#f9fafb;
+  cursor:pointer;
+}
+
+.diff-btn.active {
+  background:var(--primary);
+  color:white;
+  border:none;
+}
+
+/* STATS */
+.stats {
+  display:flex;
+  gap:10px;
+  margin-bottom:1rem;
+}
+
+.stat {
+  flex:1;
+  background:#f9fafb;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+}
+
+.stat strong {
+  display:block;
+  font-size:1.2rem;
+  color:var(--primary);
+}
+
+/* INPUT */
+.input-group {
+  display:flex;
+  gap:8px;
+}
+
+input {
+  flex:1;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  font-size:1rem;
+}
+
+input:focus {
+  outline:none;
+  border-color:var(--primary);
+}
+
+/* BUTTONS */
+button {
+  border:none;
+  border-radius:10px;
+  padding:10px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.primary {
+  background:var(--primary);
+  color:white;
+}
+
+.primary:hover {
+  background:var(--primary-dark);
+}
+
+.secondary {
+  background:#f3f4f6;
+}
+
+.secondary:hover {
+  background:#e5e7eb;
+}
+
+/* STATUS */
+.status {
+  margin-top:1rem;
+  text-align:center;
+  font-weight:600;
+  min-height:24px;
+}
+
+.success { color:var(--success); }
+.error { color:var(--error); }
+
+/* HISTORY */
+.history {
+  margin-top:1rem;
+}
+
+.history span {
+  display:inline-block;
+  margin:3px;
+  padding:4px 8px;
+  background:#f3f4f6;
+  border-radius:6px;
+  font-size:0.85rem;
+}
+
+/* MOBILE */
+@media(max-width:480px){
+  .card { padding:1.5rem; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="title">🎯 Guess The Number</div>
+  <div class="subtitle" id="rangeText">Guess a number between 1 and 10</div>
+
+  <!-- Difficulty -->
+  <div class="difficulty">
+    <button class="diff-btn active" data-max="10">Easy</button>
+    <button class="diff-btn" data-max="50">Medium</button>
+    <button class="diff-btn" data-max="100">Hard</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">Score<strong id="score"></strong></div>
+    <div class="stat">Attempts<strong id="attempts"></strong></div>
+    <div class="stat">Best<strong id="highscore"></strong></div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-group">
+    <input id="input" type="number" placeholder="Type your guess...">
+    <button class="primary" id="check">Submit Guess</button>
+  </div>
+
+  <div style="display:flex; gap:8px; margin-top:10px;">
+    <button class="secondary" id="reset">Start New Game</button>
+    <button class="secondary" id="hint">Get a Hint</button>
+  </div>
+
+  <div id="status" class="status"></div>
+  <div id="history" class="history"></div>
+
+</div>
+
+<script>
+const state={
+  max:10,
+  number:0,
+  score:10,
+  attempts:0,
+  history:[],
+  gameOver:false,
+  highscore:Number(localStorage.getItem("hs"))||0
+};
+
+const el={
+  input:document.getElementById("input"),
+  score:document.getElementById("score"),
+  attempts:document.getElementById("attempts"),
+  highscore:document.getElementById("highscore"),
+  status:document.getElementById("status"),
+  history:document.getElementById("history"),
+  rangeText:document.getElementById("rangeText")
+};
+
+function init(){
+  state.number=Math.floor(Math.random()*state.max)+1;
+  state.score=10;
+  state.attempts=0;
+  state.history=[];
+  state.gameOver=false;
+  render();
+}
+
+function render(){
+  el.score.textContent=state.score;
+  el.attempts.textContent=state.attempts;
+  el.highscore.textContent=state.highscore;
+  el.rangeText.textContent=`Guess a number between 1 and ${state.max}`;
+  el.history.innerHTML=state.history.map(n=>`<span>${n}</span>`).join("");
+  el.input.disabled=state.gameOver;
+}
+
+function check(){
+  if(state.gameOver) return;
+
+  const g=Number(el.input.value);
+
+  if(!g||g<1||g>state.max){
+    setStatus("⚠️ Please enter a valid number within the range.","error");
+    return;
+  }
+
+  state.attempts++;
+  state.history.push(g);
+
+  if(g===state.number){
+    state.gameOver=true;
+    setStatus("🎉 Perfect! You guessed the number correctly.","success");
+
+    if(state.score>state.highscore){
+      state.highscore=state.score;
+      localStorage.setItem("hs",state.highscore);
+    }
+
+  }else{
+    state.score--;
+    setStatus(
+      g < state.number 
+        ? "📉 Too low — try a higher number." 
+        : "📈 Too high — try a smaller number.",
+      "error"
+    );
+
+    if(state.score<=0){
+      state.gameOver=true;
+      setStatus(`💀 Game over! The correct number was ${state.number}. Try again!`,"error");
+    }
+  }
+
+  el.input.value="";
+  render();
+}
+
+function setStatus(msg,cls){
+  el.status.textContent=msg;
+  el.status.className="status "+cls;
+}
+
+function reset(){
+  init();
+  setStatus("🔄 New game started! Make your first guess.","");
+}
+
+function hint(){
+  if(state.gameOver) return;
+  const h=state.number%2===0?"even":"odd";
+  setStatus(`💡 Hint: The number is ${h}.`,"");
+  state.score--;
+  render();
+}
+
+/* EVENTS */
+document.getElementById("check").onclick=check;
+document.getElementById("reset").onclick=reset;
+document.getElementById("hint").onclick=hint;
+
+el.input.addEventListener("keydown",e=>{
+  if(e.key==="Enter") check();
+});
+
+document.querySelectorAll(".diff-btn").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll(".diff-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    state.max=Number(btn.dataset.max);
+    reset();
+  };
+});
+
+init();
+</script>
+
+</body>
+</html>
